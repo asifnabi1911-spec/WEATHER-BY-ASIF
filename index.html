@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEATHER BY ASIF</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020d18;color:#e8f4fb;font-family:Arial,sans-serif}header{position:sticky;top:0;background:#071523;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #203447}header b{letter-spacing:2px;color:#70d8ef}button,input{background:#102838;color:white;border:1px solid #28475a;border-radius:20px;padding:10px}button{cursor:pointer}.container{max-width:1400px;margin:auto;padding:25px}.hero{padding:35px;border-radius:22px;background:linear-gradient(90deg,#061524dd,#06152488),url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1400') center/cover;border:1px solid #294257;min-height:350px}.temp{font-size:90px;margin:20px 0;color:#70d8ef}.muted{color:#8ba1b0;font-size:12px}.stats,.grid,.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin-top:18px}.card{background:#0b1b29;border:1px solid #1b3040;border-radius:17px;padding:20px}.card h3{font-size:13px;color:#9db3c1}.card b{font-size:23px}.section{margin-top:35px}.section h2{font-size:20px}.hourly{display:flex;gap:10px;overflow-x:auto}.hour{min-width:90px;text-align:center}.days .card{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin-bottom:8px}.search{display:flex;gap:5px}iframe{width:100%;height:330px;border:0;border-radius:15px}footer{padding:30px;border-top:1px solid #203447;color:#8196a5;font-size:12px;margin-top:40px}@media(max-width:600px){.container{padding:15px}.temp{font-size:75px}.hero{padding:25px}}
+</style>
+</head>
+<body>
+<header>
+<div><b>≋ WEATHER BY ASIF</b><div class="muted">Weather. Live. Local.</div></div>
+<div class="search"><input id="search" placeholder="Search city"><button onclick="findCity()">Search</button></div>
+<div><button onclick="setUnit('C')">°C</button><button onclick="setUnit('F')">°F</button><button onclick="load()">↻</button></div>
+</header>
+<main class="container">
+<section class="hero">
+<div class="muted">● LIVE WEATHER · GMT+5:30</div>
+<h2 id="city">Srinagar, Jammu and Kashmir</h2>
+<div class="temp" id="temp">--°</div>
+<h2 id="condition">Loading weather...</h2>
+<div class="muted" id="feels">Connecting to Open-Meteo</div>
+<div class="stats">
+<div><span class="muted">Wind</span><h3 id="wind">--</h3></div>
+<div><span class="muted">Humidity</span><h3 id="humidity">--</h3></div>
+<div><span class="muted">Pressure</span><h3 id="pressure">--</h3></div>
+<div><span class="muted">Sunrise</span><h3 id="sunrise">--</h3></div>
+<div><span class="muted">Sunset</span><h3 id="sunset">--</h3></div>
+</div>
+</section>
+<section class="section card"><div class="muted">✦ WEATHER BY ASIF · SMART FORECAST BRIEF</div><h3>Your forecast at a glance</h3><p id="brief">Loading forecast...</p></section>
+<section class="section"><h2>The next hours</h2><div class="hourly" id="hourly"></div></section>
+<section class="section"><h2>7-day outlook</h2><div class="days" id="days"></div></section>
+<section class="section"><h2>Live weather map</h2><div class="card"><div id="layers"><button onclick="mapLayer('wind')">Wind</button><button onclick="mapLayer('rain')">Rain</button><button onclick="mapLayer('temp')">Temperature</button><button onclick="mapLayer('clouds')">Clouds</button><button onclick="mapLayer('snow')">Snow</button></div><br><iframe id="map" src="https://embed.windy.com/embed2.html?lat=34.08&lon=74.83&zoom=7&overlay=wind"></iframe></div></section>
+<section class="section"><h2>Across Kashmir</h2><div class="grid" id="locations"></div></section>
+<section class="section"><h2>Weather insights</h2><div class="insights">
+<div class="card">UV Index<h2 id="uv">--</h2></div>
+<div class="card">Precipitation<h2 id="rain">--</h2></div>
+<div class="card">Wind direction<h2 id="direction">--</h2></div>
+<div class="card">Cloud cover<h2 id="cloud">--</h2></div>
+<div class="card">US AQI<h2 id="aqi">--</h2></div>
+<div class="card">PM2.5<h2 id="pm">--</h2></div>
+</div></section>
+<p class="muted" id="status"></p>
+</main>
+<footer>WEATHER BY ASIF<br>Weather. Live. Local. Built for the places we call home.<br>Live forecast data from Open-Meteo · Map forecast by Windy<br>© 2026 Weather by Asif</footer>
+<script>
+const places=[
+["Srinagar",34.0837,74.7973],["Gulmarg",34.0484,74.3805],["Pahalgam",34.0161,75.315],["Sonamarg",34.3052,75.2931],["Jammu",32.7266,74.857],["Baramulla",34.209,74.3429],["Kupwara",34.5262,74.2566],["Anantnag",33.7311,75.1487],["Leh",34.1526,77.5771],["Kargil",34.5539,76.1349]];
+let current=places[0],data,unit="C";
+const $=id=>document.getElementById(id);
+const codes={0:"Clear sky ☀",1:"Mainly clear 🌤",2:"Partly cloudy 🌤",3:"Overcast ☁",45:"Foggy 🌫",48:"Foggy 🌫",51:"Drizzle 🌦",53:"Drizzle 🌦",55:"Rain 🌧",61:"Rain 🌧",63:"Rain 🌧",65:"Heavy rain 🌧",71:"Snow ❄",73:"Snowfall ❄",75:"Heavy snowfall ❄",77:"Snow ❄",80:"Rain showers 🌦",81:"Rain showers 🌧",82:"Heavy showers 🌧",85:"Snow showers ❄",86:"Snowfall ❄",95:"Thunderstorm ⛈"};
+function weather(c){return codes[c]||"Cloudy ☁"}
+function t(v){return Math.round(unit==="C"?v:v*1.8+32)}
+function clock(v){return v?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"--"}
+function setUnit(v){unit=v;if(data)render();locations()}
+async function load(p=current){
+current=p;$("status").textContent="Fetching live weather...";
+try{
+let u=`https://api.open-meteo.com/v1/forecast?latitude=${p[1]}&longitude=${p[2]}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7`;
+let r=await fetch(u);if(!r.ok)throw Error("API unavailable");data=await r.json();render();air();$("status").textContent="Live data updated · "+new Date().toLocaleTimeString();
+}catch(e){$("status").textContent="Weather unavailable. Check internet and refresh."}
+}
+function render(){
+let c=data.current,d=data.daily,h=data.hourly;
+$("city").textContent=current[0]+", India";$("temp").textContent=t(c.temperature_2m)+"°"+unit;$("condition").textContent=weather(c.weather_code);
+$("feels").textContent="Feels like "+t(c.apparent_temperature)+"° · Today "+t(d.temperature_2m_min[0])+"° / "+t(d.temperature_2m_max[0])+"°";
+$("wind").textContent=c.wind_speed_10m+" km/h";$("humidity").textContent=c.relative_humidity_2m+"%";$("pressure").textContent=c.pressure_msl+" hPa";
+$("sunrise").textContent=clock(d.sunrise[0]);$("sunset").textContent=clock(d.sunset[0]);
+$("uv").textContent=d.uv_index_max[0];$("rain").textContent=d.precipitation_probability_max[0]+"%";$("direction").textContent=c.wind_direction_10m+"°";$("cloud").textContent=c.cloud_cover+"%";
+$("brief").textContent=current[0]+" is "+weather(c.weather_code)+" at "+t(c.temperature_2m)+"°. Today's temperatures: "+t(d.temperature_2m_min[0])+"° to "+t(d.temperature_2m_max[0])+"°. Precipitation chance "+d.precipitation_probability_max[0]+"%.";
+let i=h.time.findIndex(x=>new Date(x)>=new Date());if(i<0)i=0;
+$("hourly").innerHTML=Array.from({length:24},(_,n)=>{let j=i+n;return `<div class="card hour"><span class="muted">${n?clock(h.time[j]):"Now"}</span><h2>${weather(h.weather_code[j]).split(" ")[1]||"☁"}</h2><b>${t(h.temperature_2m[j])}°</b><p class="muted">${h.precipitation_probability[j]}% rain</p></div>`}).join("");
+$("days").innerHTML=d.time.map((x,i)=>`<div class="card"><b>${i===0?"Today":new Date(x+"T12:00").toLocaleDateString([],{weekday:"long"})}</b><span>${weather(d.weather_code[i])} · ${d.precipitation_probability_max[i]}%</span><b>${t(d.temperature_2m_min[i])}° — ${t(d.temperature_2m_max[i])}°</b></div>`).join("");
+$("map").src=`https://embed.windy.com/embed2.html?lat=${current[1]}&lon=${current[2]}&zoom=7&overlay=wind`;
+}
+async function air(){try{let r=await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${current[1]}&longitude=${current[2]}&current=us_aqi,pm2_5`);let a=await r.json();$("aqi").textContent=a.current.us_aqi??"N/A";$("pm").textContent=a.current.pm2_5??"N/A"}catch(e){$("aqi").textContent="N/A";$("pm").textContent="N/A"}}
+async function locations(){
+$("locations").innerHTML=places.map(p=>`<div class="card" onclick="load(places[${places.indexOf(p)}])"><b>${p[0]}</b><h2>Loading…</h2><span class="muted">Tap for details</span></div>`).join("");
+await Promise.all(places.map(async(p,i)=>{try{let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[1]}&longitude=${p[2]}&current=temperature_2m,weather_code`),a=await r.json();let el=$("locations").children[i];el.innerHTML=`<b>${p[0]}</b><h2>${t(a.current.temperature_2m)}°${unit}</h2><span class="muted">${weather(a.current.weather_code)}</span>`}catch(e){}}))
+}
+async function findCity(){let q=$("search").value.trim();if(!q)return;try{let r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1"),a=await r.json();if(!a.results?.length)throw Error();let x=a.results[0];load([x.name,x.latitude,x.longitude])}catch(e){$("status").textContent="City not found"}}
+function mapLayer(x){$("map").src=`https://embed.windy.com/embed2.html?lat=${current[1]}&lon=${current[2]}&zoom=7&overlay=${x}`}
+load();locations();setInterval(()=>{load();locations()},600000);
+</script>
+</body></html>
